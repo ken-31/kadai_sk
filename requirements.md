@@ -1,5 +1,10 @@
 # 要件定義書：放課後ノート
 
+## 提出用リンク
+
+- 公開サイト：<https://kadaisk-gsguc8b8fkh5ccgb.japaneast-01.azurewebsites.net/>
+- GitHubリポジトリ：<https://github.com/ken-31/kadai_sk>
+
 ## 1. 企画概要
 
 | 項目 | 内容 |
