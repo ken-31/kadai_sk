@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,16 +24,14 @@ jobs:
           mkdir deploy
           cp server.py requirements.txt deploy/
           cp -r dist deploy/
-      - name: Check publishing credential
-        env:
-          PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-        run: |
-          if [ -z "$PUBLISH_PROFILE" ]; then
-            echo "Add AZURE_WEBAPP_PUBLISH_PROFILE to GitHub Actions secrets before deploying."
-            exit 1
-          fi
+      - name: Sign in to Azure with OpenID Connect
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_2B6E170C48374A1CBA801944DE4E7656 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_1A19FD268AA447C189F918DBE4B902B3 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_451FDA41E7484CB9B5248012B6847730 }}
+          allow-no-subscriptions: true
       - uses: azure/webapps-deploy@v3
         with:
           app-name: kadaisk
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: deploy
