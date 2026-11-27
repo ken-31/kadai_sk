@@ -1,4 +1,4 @@
-name: Build and deploy to Azure App Service
+name: Build and deploy 放課後ノート
 
 on:
   push:
@@ -18,8 +18,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Prepare deployment package
+        run: |
+          mkdir deploy
+          cp server.py requirements.txt deploy/
+          cp -r dist deploy/
+      - name: Check publishing credential
+        env:
+          PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        run: |
+          if [ -z "$PUBLISH_PROFILE" ]; then
+            echo "Add AZURE_WEBAPP_PUBLISH_PROFILE to GitHub Actions secrets before deploying."
+            exit 1
+          fi
       - uses: azure/webapps-deploy@v3
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          app-name: kadaisk
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: .
+          package: deploy

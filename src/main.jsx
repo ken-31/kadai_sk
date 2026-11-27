@@ -1,16 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, BookOpen, Check, ChevronDown, Clock3, Heart, Menu, MessageCircle, PenLine, Plus, Search, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Heart, Menu, MessageCircle, PenLine, Plus, Search, ShieldCheck, Sparkles, X } from 'lucide-react'
 import './style.css'
 
 const categories = ['すべて', '勉強', '進路', '部活', '学校生活', 'ちょっと相談']
 const categoryColors = { 勉強: 'lavender', 進路: 'mint', 部活: 'peach', 学校生活: 'yellow', ちょっと相談: 'pink' }
-const starters = [
-  { category: '勉強', title: 'テスト前、集中が切れたときどうしてる？', body: 'スマホを見始めると止まらなくて…。みんなの切り替え方を教えてほしい！', name: '数学がんばり中', age: '12分前', hearts: 18 },
-  { category: '進路', title: '文理選択、何を決め手にした？', body: '好きな科目と将来やりたいことがちょっと違う。経験談を聞きたいです。', name: '高2の迷い人', age: '1時間前', hearts: 12 },
-  { category: '部活', title: '新入部員と仲良くなるコツありますか？', body: '後輩に話しかけるタイミングが難しい。先輩たち、どうしてますか？', name: 'バレー部の先輩', age: '3時間前', hearts: 9 },
-]
-
 function ago(date) {
   if (!date) return 'いま'
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60000))
@@ -32,6 +26,14 @@ function App() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
   const [toast, setToast] = useState('')
+  const postsRef = useRef(null)
+
+  function slide(direction) {
+    const list = postsRef.current
+    if (!list) return
+    const card = list.querySelector('.post-card')
+    list.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || 340) + 18), behavior: 'smooth' })
+  }
 
   async function refresh() {
     setLoading(true)
@@ -122,8 +124,9 @@ function App() {
       <section className="board-section container" id="board">
         <div className="section-heading"><div><span className="section-kicker">COMMUNITY BOARD</span><h2>みんなの投稿<span className="heading-flower">✳</span></h2><p>気になる話題をのぞいてみよう。あなたの「ちょっと」に似た投稿があるかも。</p></div><button className="outline-button" onClick={() => setModal(true)}><Plus size={18}/> 新しく投稿する</button></div>
         <div className="board-tools"><div className="tabs" role="tablist" aria-label="カテゴリ">{categories.map(item => <button key={item} role="tab" aria-selected={category === item} className={category === item ? 'tab active' : 'tab'} onClick={() => setCategory(item)}>{item}</button>)}</div><label className="search"><Search size={18}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="キーワードで探す" aria-label="投稿を検索"/></label></div>
+        <div className="carousel-heading"><span>横にスワイプして投稿を見る</span><div className="carousel-controls"><button type="button" aria-label="前の投稿" onClick={() => slide(-1)} disabled={filtered.length < 2}><ChevronLeft size={20}/></button><button type="button" aria-label="次の投稿" onClick={() => slide(1)} disabled={filtered.length < 2}><ChevronRight size={20}/></button></div></div>
         <div className="board-content">
-          <div className="posts-list">
+          <div className="posts-list" ref={postsRef}>
             {loading && <div className="state-card">投稿を読み込んでいます…</div>}
             {!loading && loadError && <div className="state-card error-state"><p>{loadError}</p><button onClick={refresh}>もう一度試す</button></div>}
             {!loading && !loadError && filtered.map(post => <article className="post-card" key={post.id}>
@@ -133,8 +136,8 @@ function App() {
             </article>)}
             {!loading && !loadError && filtered.length === 0 && <div className="state-card empty-state"><span>✎</span><h3>{posts.length ? '該当する投稿はありません' : '最初の投稿をしてみよう！'}</h3><p>{posts.length ? 'キーワードやカテゴリを変えてみてね。' : 'あなたの小さな疑問が、誰かの「わかる！」になるかも。'}</p><button className="primary-button" onClick={() => setModal(true)}>投稿する <ArrowRight size={17}/></button></div>}
           </div>
-          <aside className="sidebar"><div className="side-card"><div className="side-icon">✦</div><h3>何を投稿したらいい？</h3><p>「ちょっと聞いてみたい」と思ったことなら、なんでも大丈夫。例えば…</p><ul><li>テスト勉強のコツ</li><li>進路を決めるときの悩み</li><li>部活や学校生活のこと</li></ul><button onClick={() => setModal(true)}>あなたも書いてみる <ArrowRight size={16}/></button></div><div className="safety-note"><ShieldCheck size={19}/><p>安心して使うために<br/><strong>本名・学校名・連絡先は書かないでね。</strong></p></div></aside>
         </div>
+        <p className="board-safety"><ShieldCheck size={17}/> 安心して使うために、本名・学校名・連絡先は書かないでね。</p>
       </section>
       <section className="bottom-cta"><div className="container"><span>✳</span><h2>あなたの「ちょっと」を、<br/>みんなのヒントに。</h2><p>答えが出なくても大丈夫。まずは書いてみよう。</p><button className="primary-button" onClick={() => setModal(true)}>投稿してみる <ArrowRight size={18}/></button></div></section>
     </main>
